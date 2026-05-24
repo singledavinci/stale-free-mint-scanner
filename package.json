@@ -1,0 +1,26 @@
+{
+  "name": "stale-free-mint-scanner",
+  "version": "1.0.0",
+  "description": "Find old Ethereum NFT collections with remaining free mint supply",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "scan": "tsx scripts/scan-stale-free-mints.ts",
+    "scan:stale-mints": "tsx scripts/scan-stale-free-mints.ts",
+    "test": "tsx tests/staleMintScanner.test.ts",
+    "test:smoke": "tsx tests/smoke/staleMintScanner.smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "ethers": "^6.16.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.13"
+  }
+}
