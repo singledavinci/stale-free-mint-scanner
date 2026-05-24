@@ -35,6 +35,8 @@ const baseOptions: ScanOptions = {
     skipSimulation: false,
     contracts: [],
     reservoirDelayMs: 300,
+    rpcSeedBlocks: 30000,
+    rpcSeed: false,
 };
 
 function makeCandidate(overrides: Partial<ReservoirCandidate> = {}): ReservoirCandidate {

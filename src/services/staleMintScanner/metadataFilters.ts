@@ -34,8 +34,7 @@ export function getVolumeForWindow(candidate: ReservoirCandidate, window: Volume
 export function passesMetadataFilters(candidate: ReservoirCandidate, options: ScanOptions): boolean {
     if (!ETH_ADDRESS.test(candidate.contract)) return false;
 
-    if (options.minStaleDays > 0) {
-        if (candidate.lastMintDaysAgo === null) return false;
+    if (options.minStaleDays > 0 && candidate.lastMintDaysAgo !== null) {
         if (candidate.lastMintDaysAgo < options.minStaleDays) return false;
     }
 

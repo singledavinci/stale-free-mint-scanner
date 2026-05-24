@@ -5,6 +5,8 @@ import {
     createEmptyCheckpoint,
     enrichCandidateFromReservoir,
     fetchReservoirCandidates,
+    fetchOpenSeaCandidates,
+    fetchRpcMintCandidates,
     filterMetadataCandidates,
     hitsToCsv,
     csvPathForJson,
@@ -53,16 +55,40 @@ async function runScan(): Promise<void> {
     } else if (checkpoint.metadataCandidates.length > 0 && options.resume) {
         metadataCandidates = checkpoint.metadataCandidates;
         console.log(`Loaded ${metadataCandidates.length} seeded candidates from checkpoint`);
-    } else {
-        console.log(`Fetching up to ${options.seedLimit} candidates from Reservoir...`);
-        const seed = await fetchReservoirCandidates(
-            options,
-            options.resume ? checkpoint.reservoirContinuation : null
-        );
-        metadataCandidates = seed.candidates;
-        checkpoint.reservoirContinuation = seed.continuation;
+    } else if (options.rpcSeed) {
+        const seedProvider = new JsonRpcProvider(resolveProviderUrl(), 1, { staticNetwork: true });
+        metadataCandidates = await fetchRpcMintCandidates(seedProvider, options.seedLimit, options.rpcSeedBlocks);
         checkpoint.seededCount = metadataCandidates.length;
-        console.log(`Reservoir returned ${seed.rawCount} raw → ${metadataCandidates.length} ETH contracts`);
+    } else {
+        console.log(`Fetching up to ${options.seedLimit} candidates...`);
+        try {
+            const seed = await fetchReservoirCandidates(
+                options,
+                options.resume ? checkpoint.reservoirContinuation : null
+            );
+            metadataCandidates = seed.candidates;
+            checkpoint.reservoirContinuation = seed.continuation;
+            checkpoint.seededCount = metadataCandidates.length;
+            console.log(`Reservoir returned ${seed.rawCount} raw → ${metadataCandidates.length} ETH contracts`);
+        } catch (reservoirErr) {
+            console.warn(`Reservoir unavailable (${reservoirErr instanceof Error ? reservoirErr.message : reservoirErr})`);
+            try {
+                console.log('Trying OpenSea API...');
+                const os = await fetchOpenSeaCandidates(options);
+                metadataCandidates = os.candidates;
+                checkpoint.seededCount = metadataCandidates.length;
+            } catch (openSeaErr) {
+                console.warn(`OpenSea unavailable (${openSeaErr instanceof Error ? openSeaErr.message : openSeaErr})`);
+                console.log('Falling back to RPC mint-log seed...');
+                const seedProvider = new JsonRpcProvider(resolveProviderUrl(), 1, { staticNetwork: true });
+                metadataCandidates = await fetchRpcMintCandidates(
+                    seedProvider,
+                    options.seedLimit,
+                    options.rpcSeedBlocks
+                );
+                checkpoint.seededCount = metadataCandidates.length;
+            }
+        }
     }
 
     const filtered = filterMetadataCandidates(metadataCandidates, options);

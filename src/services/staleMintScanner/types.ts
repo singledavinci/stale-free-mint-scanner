@@ -23,6 +23,8 @@ export interface ScanOptions {
     skipSimulation: boolean;
     contracts: string[];
     reservoirDelayMs: number;
+    rpcSeedBlocks: number;
+    rpcSeed: boolean;
 }
 
 export interface ReservoirMintStage {

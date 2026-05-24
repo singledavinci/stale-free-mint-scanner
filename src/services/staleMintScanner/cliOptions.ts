@@ -98,6 +98,8 @@ export function parseCliArgs(argv: string[]): ScanOptions | null {
     let skipSimulation = false;
     let contracts: string[] = [];
     let reservoirDelayMs = 300;
+    let rpcSeedBlocks = 30000;
+    let rpcSeed = false;
 
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
@@ -196,6 +198,13 @@ export function parseCliArgs(argv: string[]): ScanOptions | null {
                     .filter(Boolean);
                 i = next - 1;
                 break;
+            case '--rpc-seed':
+                rpcSeed = true;
+                break;
+            case '--rpc-seed-blocks':
+                rpcSeedBlocks = parseIntArg(value, rpcSeedBlocks);
+                i = next - 1;
+                break;
             case '--reservoir-delay-ms':
                 reservoirDelayMs = parseIntArg(value, reservoirDelayMs);
                 i = next - 1;
@@ -227,5 +236,7 @@ export function parseCliArgs(argv: string[]): ScanOptions | null {
         skipSimulation,
         contracts,
         reservoirDelayMs,
+        rpcSeedBlocks,
+        rpcSeed,
     };
 }
